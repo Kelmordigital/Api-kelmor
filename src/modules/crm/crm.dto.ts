@@ -33,6 +33,8 @@ export const salesReportQuerySchema = z.object({
     dateEnd: day('dateEnd'),
     userId: z.guid('userId inválido').optional(),
     queueId: id('queueId').optional(),
+    /** Id do motivo de não venda, ou 'none' para os tickets sem motivo. */
+    reasonId: z.union([z.literal('none'), id('reasonId')], { error: 'reasonId inválido' }).optional(),
     page: z.unknown().optional(),
     perPage: z.unknown().optional(),
 });

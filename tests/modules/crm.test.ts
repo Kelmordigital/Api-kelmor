@@ -161,6 +161,16 @@ describe('Relatórios de venda (só admin)', () => {
         expect(res).toMatchObject({ count: 1, totalValue: 0, avgValue: 0 });
     });
 
+    it('vendas não feitas: filtro por motivo (id, "none" = sem motivo, inválido → 400)', async () => {
+        const byReason = body(await call(adminToken, 'GET', `/crm-reports/sales-not-made?reasonId=${reasonId}`));
+        expect(byReason.salesMade.map((s: { id: number }) => s.id)).toEqual([lost]);
+        expect(body(await call(adminToken, 'GET', '/crm-reports/sales-not-made?reasonId=none')).count).toBe(0);
+        expect(body(await call(adminToken, 'GET', `/crm-reports/sales-not-made?reasonId=${otherReasonId}`)).count).toBe(0);
+        const bad = await call(adminToken, 'GET', '/crm-reports/sales-not-made?reasonId=abc');
+        expect(bad.statusCode).toBe(400);
+        expect(body(bad).error).toBe('reasonId inválido');
+    });
+
     it('seletores: motivos por nome e canais distintos', async () => {
         expect(body(await call(adminToken, 'GET', '/crm-reports/reasons-select'))).toEqual([{ id: reasonId, reason: 'Preço alto', color: '#f00' }]);
         const channels = (body(await call(adminToken, 'GET', '/crm-reports/channels-select')) as { channel: string }[]).map((c) => c.channel).sort();

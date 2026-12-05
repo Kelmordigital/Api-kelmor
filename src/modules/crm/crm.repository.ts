@@ -125,6 +125,8 @@ export interface SalesFilter {
     dateEnd?: string;
     userId?: string;
     queueId?: number;
+    /** Motivo de não venda; 'none' = tickets sem motivo. */
+    reasonId?: number | 'none';
 }
 
 export interface SaleRow {
@@ -227,6 +229,8 @@ export class DrizzleSalesReportRepository implements SalesReportRepository {
         if (f.dateEnd) conditions.push(lte(tickets.updated_at, endOfDayBR(f.dateEnd)));
         if (f.userId) conditions.push(eq(tickets.attendant_user_id, f.userId));
         if (f.queueId) conditions.push(eq(tickets.queue_id, f.queueId));
+        if (f.reasonId === 'none') conditions.push(isNull(tickets.reasons_id));
+        else if (f.reasonId) conditions.push(eq(tickets.reasons_id, f.reasonId));
         return and(...conditions);
     }
 }
